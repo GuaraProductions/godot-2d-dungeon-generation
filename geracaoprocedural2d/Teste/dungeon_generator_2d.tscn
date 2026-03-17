@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://bq8iyixfc82td"]
+[gd_scene format=3 uid="uid://bq8iyixfc82td"]
 
 [ext_resource type="DungeonCollectionCpp" uid="uid://cw72qhnuc7p7q" path="res://Teste/new_dungeon_collection_cpp.tres" id="1_vfa3e"]
 [ext_resource type="PackedScene" uid="uid://pdia42ln8fru" path="res://Teste/Sala/Dungeon1.tscn" id="2_pefta"]
@@ -7,8 +7,8 @@
 [sub_resource type="DungeonCollectionCpp" id="DungeonCollectionCpp_r13nt"]
 scenes = Array[PackedScene]([ExtResource("2_pefta")])
 
-[node name="DungeonGenerator2D" type="DungeonGenerator2D" node_paths=PackedStringArray("room_generator", "corridor_generator")]
-dungeon_size = Vector2i(25, 25)
+[node name="DungeonGenerator2D" type="DungeonGenerator2D" unique_id=1659631544 node_paths=PackedStringArray("room_generator", "corridor_generator")]
+dungeon_size = Vector2i(50, 50)
 room_size = Vector2i(320, 320)
 on_ready = true
 room_generator = NodePath("PoissonDiskSampling")
@@ -16,10 +16,10 @@ corridor_generator = NodePath("Primm2D")
 room_collection = ExtResource("1_vfa3e")
 corridor_collection = SubResource("DungeonCollectionCpp_r13nt")
 
-[node name="Primm2D" type="Primm2D" parent="."]
+[node name="Primm2D" type="Primm2D" parent="." unique_id=1560191257]
 
-[node name="PoissonDiskSampling" type="PoissonDiskSampling" parent="."]
+[node name="PoissonDiskSampling" type="PoissonDiskSampling" parent="." unique_id=1832561692]
 radius = 2
 
-[node name="FreeCam" parent="." instance=ExtResource("3_pefta")]
+[node name="FreeCam" parent="." unique_id=1957531142 instance=ExtResource("3_pefta")]
 SPEED = 2000.0

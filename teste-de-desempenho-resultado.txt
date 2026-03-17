@@ -1,0 +1,22 @@
+Testes de Desempenho (GDScript Vs C++)
+
+50x50
+Raio: 2
+Num checagens: 30
+
+GDScript: 3.50 segundos
+C++: 1.50 segundos
+
+100x100
+Raio: 2
+Num checagens: 30
+
+GDScript: 53.39 segundos
+C++: 24.50 segundos
+
+150x150
+Raio: 2
+Num checagens: 30
+
+GDScript: 8:43 minutos
+C++: 3.24 minutos

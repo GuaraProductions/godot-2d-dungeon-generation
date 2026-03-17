@@ -7,6 +7,7 @@
 using namespace godot;
 
 void DungeonGenerator2D::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("generate_dungeon"), &DungeonGenerator2D::generate_dungeon);
 
 	ClassDB::bind_method(D_METHOD("create_room", "position", "direction"), &DungeonGenerator2D::create_room);
 	ClassDB::bind_method(D_METHOD("create_corridor", "position"), &DungeonGenerator2D::create_corridor);
@@ -262,7 +263,7 @@ Dungeon2DCpp* DungeonGenerator2D::create_room(Vector2i position, Vector2i direct
 	if (!grid_initialized) return nullptr;
 
 	if (position.x < 0 || position.y < 0 
-	|| position.x >= dungeon_size.x || position.y >= dungeon_size.x) {
+	|| position.x >= dungeon_size.x || position.y >= dungeon_size.y) {
 		UtilityFunctions::printerr("Não é possível criar uma dungeon nas coordenadas: ", position);
 		return nullptr;
 	}
@@ -295,7 +296,7 @@ Dungeon2DCpp* DungeonGenerator2D::create_corridor(Vector2i position) {
 	if (!grid_initialized) return nullptr;
 
 	if (position.x < 0 || position.y < 0 
-	|| position.x >= dungeon_size.x || position.y >= dungeon_size.x) {
+	|| position.x >= dungeon_size.x || position.y >= dungeon_size.y) {
 		UtilityFunctions::printerr("Não é possível criar uma dungeon nas coordenadas: ", position);
 		return nullptr;
 	}
@@ -330,7 +331,7 @@ Dungeon2DCpp* DungeonGenerator2D::get_dungeon_in(Vector2i position) {
 bool DungeonGenerator2D::exists_dungeon_in(Vector2i position) {
 	if (!grid_initialized) return false;
 	if (position.x < 0 || position.y < 0 
-	|| position.x >= dungeon_size.x || position.y >= dungeon_size.x) {
+	|| position.x >= dungeon_size.x || position.y >= dungeon_size.y) {
 		UtilityFunctions::printerr("Não é possível criar uma dungeon nas coordenadas: ", position);
 		return false;
 	}
@@ -341,7 +342,7 @@ bool DungeonGenerator2D::exists_dungeon_in(Vector2i position) {
 bool DungeonGenerator2D::is_empty(Vector2i position) {
 	if (!grid_initialized) return false;
 	if (position.x < 0 || position.y < 0 
-	|| position.x >= dungeon_size.x || position.y >= dungeon_size.x) {
+	|| position.x >= dungeon_size.x || position.y >= dungeon_size.y) {
 		UtilityFunctions::printerr("Não é possível criar uma dungeon nas coordenadas: ", position);
 		return false;
 	}

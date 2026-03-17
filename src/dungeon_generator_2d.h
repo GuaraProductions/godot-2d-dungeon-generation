@@ -74,7 +74,6 @@ private:
 	 * 
 	 * Coordinates the room and corridor generation process to create a complete dungeon.
 	 */
-	void generate_dungeon();
 	
 	/**
 	 * @brief Initializes the dungeon grid array.
@@ -234,6 +233,11 @@ public:
 	 * @brief Prints a text representation of the dungeon grid to the terminal.
 	 */
 	void print_dungeon_in_text();
+
+	/**
+	 * @brief Generates a complete dungeon using the configured generators.
+	 */
+	void generate_dungeon();
 
 	/**
 	 * @brief Creates and instantiates a room at the specified position.
