@@ -14,8 +14,6 @@ const float PI = 3.14;
 using namespace godot;
 
 void PoissonDiskSampling::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("generate_rooms", "dimension"),&PoissonDiskSampling::generate_rooms);
-
 	ClassDB::bind_method(
         D_METHOD("get_radius"), 
         &PoissonDiskSampling::get_radius);

@@ -1,288 +1,115 @@
 # Geração de Dungeons 2D no Godot com C++
 
-<img width="438" height="318" alt="image" src="https://github.com/user-attachments/assets/0141c4c1-79ed-42cd-a1e3-eb9f70611d02" />
+> Extensão **GDExtension** em C++ para a **Godot Engine 4.8** (compatível com 4.5+) que fornece geração procedural de dungeons 2D combinando **Poisson Disk Sampling** para distribuição de salas e o **algoritmo de Prim (MST)** para conexão de corredores.
 
-Uma extensão GDExtension para Godot Engine 4.5+ que fornece geração procedural de dungeons 2D utilizando algoritmos de geração de salas e corredores.
+![Dungeon procedural gerada em C++](docs/media/dungeon.png)
 
-## 📋 Sobre o Projeto
+## Sobre o Projeto
 
-Este projeto implementa um sistema completo de geração procedural de dungeons 2D em C++ através de GDExtension, proporcionando alto desempenho e flexibilidade para criar dungeons únicas e jogáveis.
+Este repositório é uma **tradução para C++ (via GDExtension / `godot-cpp`)** do projeto original em GDScript [**geracaoprocedural2d**](https://github.com/GuaraProductions/geracaoprocedural2d), levando o mesmo gerador procedural de dungeons 2D para código nativo com foco em alto desempenho.
+
+O repositório também inclui o projeto de demonstração em [`geracaoprocedural2d/`](geracaoprocedural2d/) (contendo tanto a cena de teste em C++ quanto a versão original em GDScript para comparação lado a lado, com resultados registrados em [`teste-de-desempenho-resultado.txt`](teste-de-desempenho-resultado.txt)).
 
 ### Características Principais
 
-- 🎲 **Geração Procedural de Salas**: Algoritmo de Poisson Disk Sampling para distribuição natural de salas
-- 🔗 **Conexão de Corredores**: Algoritmo de Prim (MST) para conectar todas as salas com corredores otimizados
-- 🎨 **Sistema Modular**: Classes base extensíveis para criar seus próprios algoritmos de geração
-- 📦 **Coleções de Salas**: Sistema de recursos para gerenciar múltiplas variações de salas e corredores
+- **Geração Procedural de Salas:** [`PoissonDiskSampling`](src/poisson_disk_sampling.cpp) distribui salas com espaçamento mínimo configurável.
+- **Conexão de Corredores:** [`Primm2D`](src/primm2d.cpp) usa árvore geradora mínima (Prim) para conectar todas as salas e abrir automaticamente as portas entre salas e corredores adjacentes.
+- **Arquitetura Modular:** Classes abstratas [`RoomGenerator`](src/room_generator.h) e [`CorridorGenerator`](src/corridor_generator.h) extensíveis para novos algoritmos.
+- **Coleções de Salas e Corredores:** Recurso [`DungeonCollectionCpp`](src/dungeon_collection.h) para gerenciar múltiplas variações de `PackedScene`.
+- **Documentação Integrada no Editor:** Arquivos XML em [`doc_classes/`](doc_classes/) embutidos no binário em builds `editor`/`template_debug` (acessíveis via **F1** no Editor da Godot).
 
-## 🎯 Classes Principais
+## Classes Principais
 
-### DungeonGenerator2D
-Controlador principal que orquestra todo o processo de geração de dungeons.
+| Classe | Código-fonte | Documentação XML | Função |
+| --- | --- | --- | --- |
+| `DungeonGenerator2D` | [`dungeon_generator_2d.h`](src/dungeon_generator_2d.h) / [`.cpp`](src/dungeon_generator_2d.cpp) | [`DungeonGenerator2D.xml`](doc_classes/DungeonGenerator2D.xml) | Orquestra a grade da dungeon, salas e corredores |
+| `RoomGenerator` | [`room_generator.h`](src/room_generator.h) / [`.cpp`](src/room_generator.cpp) | [`RoomGenerator.xml`](doc_classes/RoomGenerator.xml) | Classe base abstrata para geradores de salas |
+| `PoissonDiskSampling` | [`poisson_disk_sampling.h`](src/poisson_disk_sampling.h) / [`.cpp`](src/poisson_disk_sampling.cpp) | [`PoissonDiskSampling.xml`](doc_classes/PoissonDiskSampling.xml) | Distribuição de salas por Poisson Disk Sampling |
+| `CorridorGenerator` | [`corridor_generator.h`](src/corridor_generator.h) / [`.cpp`](src/corridor_generator.cpp) | [`CorridorGenerator.xml`](doc_classes/CorridorGenerator.xml) | Classe base abstrata para geradores de corredores |
+| `Primm2D` | [`primm2d.h`](src/primm2d.h) / [`.cpp`](src/primm2d.cpp) | [`Primm2D.xml`](doc_classes/Primm2D.xml) | Conexão de salas via algoritmo de Prim (MST) |
+| `Dungeon2DCpp` | [`dungeon_2d.h`](src/dungeon_2d.h) / [`.cpp`](src/dungeon_2d.cpp) | [`Dungeon2DCpp.xml`](doc_classes/Dungeon2DCpp.xml) | Representa uma sala ou corredor com abertura de portas |
+| `DungeonCollectionCpp` | [`dungeon_collection.h`](src/dungeon_collection.h) / [`.cpp`](src/dungeon_collection.cpp) | [`DungeonCollectionCpp.xml`](doc_classes/DungeonCollectionCpp.xml) | Recurso que agrupa cenas (`PackedScene`) de salas/corredores |
+| `VectorMarker2DCpp` | [`vector_marker_2d.h`](src/vector_marker_2d.h) / [`.cpp`](src/vector_marker_2d.cpp) | [`VectorMarker2DCpp.xml`](doc_classes/VectorMarker2DCpp.xml) | Marcador direcional de portas (`Vector2i`) dentro de uma sala |
 
-**Propriedades:**
-- `dungeon_size`: Tamanho da grade do dungeon
-- `room_size`: Tamanho de cada sala
-- `on_ready`: Gerar dungeon automaticamente ao iniciar
-- `room_generator`: Gerador de posições de salas
-- `corridor_generator`: Gerador de corredores
-- `room_collection`: Coleção de cenas de salas
-- `corridor_collection`: Coleção de cenas de corredores
+## Requisitos
 
-### RoomGenerator (Base)
-Classe base para implementar algoritmos de geração de salas.
+- **Godot Engine:** 4.8 (compatibilidade mínima 4.5)
+- **Compilador C++17:** GCC, Clang (Linux/macOS) ou MSVC (Windows)
+- **Build:** **CMake** (3.17+) **ou** **SCons** + Python 3.6+
 
-**Implementações:**
-- `PoissonDiskSampling`: Distribui salas uniformemente com distância mínima configurável
+## Instalação e Compilação
 
-### CorridorGenerator (Base)
-Classe base para implementar algoritmos de geração de corredores.
-
-**Implementações:**
-- `Primm2D`: Usa algoritmo de Prim para criar árvore geradora mínima conectando todas as salas
-
-### Dungeon2DCpp
-Representa uma sala ou corredor individual no dungeon.
-
-### DungeonCollectionCpp
-Recurso que armazena coleções de PackedScenes de salas/corredores.
-
-### VectorMarker2DCpp
-Marcadores direcionais para indicar portas e saídas em salas.
-
-## 🛠️ Requisitos
-
-- **Godot Engine**: 4.5 ou superior
-- **Sistema Operacional**: Linux, Windows, macOS
-- **Compilador**: GCC/Clang (Linux/macOS) ou MSVC (Windows)
-- **Python**: 3.6+ (para SCons)
-- **SCons**: Sistema de build
-
-## 📥 Instalação
-
-### 1. Clone o Repositório
+### 1. Clone o repositório com submódulos
 
 ```bash
-git clone https://github.com/seu-usuario/godot-2d-dungeon-generation.git
+git clone --recursive https://github.com/GuaraProductions/godot-2d-dungeon-generation.git
 cd godot-2d-dungeon-generation
 ```
 
-### 2. Inicialize Submódulos
+Se já clonou sem `--recursive`:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-Isso baixará a biblioteca `godot-cpp` necessária.
+### 2. Compile a extensão
 
-## 🔨 Compilação
-
-### Build para Debug (exportação de jogos)
+**Opção A — CMake ([`CMakeLists.txt`](CMakeLists.txt)):**
 
 ```bash
-scons target=template_debug
+# Build Debug (recomendado para testar no editor e rodar o projeto)
+cmake -B build -DCMAKE_BUILD_TYPE=Debug -DGODOTCPP_TARGET=template_debug
+cmake --build build -j
+
+# Build Release
+cmake -B build-release -DCMAKE_BUILD_TYPE=Release -DGODOTCPP_TARGET=template_release
+cmake --build build-release -j
 ```
 
-### Build para Release (exportação de jogos)
+**Opção B — SCons ([`SConstruct`](SConstruct)):**
 
 ```bash
+# Build Debug
+scons target=template_debug
+
+# Build Release
 scons target=template_release
 ```
 
-### Build para Plataformas Específicas
+Ambos os fluxos copiam automaticamente a biblioteca compilada para `geracaoprocedural2d/addons/godot2d-dungeon-generation/bin/<plataforma>/`, referenciada por [`godot2d-generation.gdextension`](geracaoprocedural2d/addons/godot2d-dungeon-generation/godot2d-generation.gdextension).
 
-```bash
-# Windows 64-bit
-scons platform=windows target=editor
+### 3. Execute o projeto de exemplo
 
-# macOS
-scons platform=macos target=editor
+1. Abra a **Godot 4.8**, clique em **Importar** e selecione [`geracaoprocedural2d/project.godot`](geracaoprocedural2d/project.godot).
+2. Pressione **F5** para executar a cena principal [`dungeon_generator_2d.tscn`](geracaoprocedural2d/Teste/dungeon_generator_2d.tscn).
+3. Use **WASD** ou as **Setas** para movimentar a [`FreeCam.tscn`](geracaoprocedural2d/Teste/FreeCam/FreeCam.tscn) pela dungeon gerada.
 
-# Linux ARM64
-scons platform=linux arch=arm64 target=editor
-```
+## Como Usar em Outro Projeto
 
-## 📚 Documentação
-
-### Visualizando a Documentação no Editor
-
-Após compilar com `target=editor` ou `target=template_debug`, a documentação estará disponível no Godot Editor:
-
-1. Abra o projeto no Godot Editor
-2. Pressione **F1** ou clique em "Pesquisar Ajuda"
-3. Procure por qualquer classe: `DungeonGenerator2D`, `PoissonDiskSampling`, etc.
-4. Veja descrições completas, propriedades e métodos com exemplos
-
-### Arquivos de Documentação
-
-Os arquivos XML em `doc_classes/` contêm toda a documentação das classes. Estes arquivos são processados durante a compilação e embedidos no binário da extensão.
-
-**Arquivos incluídos:**
-- `DungeonGenerator2D.xml`
-- `RoomGenerator.xml`
-- `CorridorGenerator.xml`
-- `PoissonDiskSampling.xml`
-- `Primm2D.xml`
-- `Dungeon2DCpp.xml`
-- `DungeonCollectionCpp.xml`
-- `VectorMarker2DCpp.xml`
-
-## 🎮 Como Usar
-
-### 1. Configuração Básica
-
-Crie uma cena com a seguinte estrutura:
-
-```
-DungeonGenerator2D (DungeonGenerator2D)
-├── RoomGenerator (PoissonDiskSampling)
-└── CorridorGenerator (Primm2D)
-```
-
-### 2. Configure as Propriedades
-
-No Inspetor do `DungeonGenerator2D`:
-
-```gdscript
-# Tamanho do dungeon
-dungeon_size = Vector2i(20, 20)
-
-# Tamanho de cada sala
-room_size = Vector2i(32, 32)
-
-# Gerar ao iniciar
-on_ready = true
-
-# Atribuir geradores
-room_generator = $RoomGenerator
-corridor_generator = $CorridorGenerator
-```
-
-### 3. Crie Coleções de Salas
-
-Crie um recurso `DungeonCollectionCpp` e adicione suas cenas de salas:
-
-```gdscript
-# No Editor:
-# 1. Crie Resource -> DungeonCollectionCpp
-# 2. Adicione PackedScenes de salas no array "scenes"
-# 3. Atribua ao room_collection do DungeonGenerator2D
-```
-
-### 4. Configurando Salas
-
-Cada sala deve ser uma cena com:
-- Um nó `Dungeon2DCpp` como raiz
-- Nós `VectorMarker2DCpp` filhos indicando direções de portas:
-  - `direction = Vector2i(0, -1)` para norte
-  - `direction = Vector2i(0, 1)` para sul
-  - `direction = Vector2i(-1, 0)` para oeste
-  - `direction = Vector2i(1, 0)` para leste
-
-## 🔄 Hot-Reload (Desenvolvimento)
-
-O GDExtension suporta hot-reload durante o desenvolvimento, permitindo recompilar e recarregar sem fechar o editor:
-
-1. O arquivo `godot2d-generation.gdextension` tem `reloadable=true`
-2. Compile suas alterações: `scons target=editor`
-3. Suas alterações serão aplicadas sem perder o estado do editor
-
-## 📁 Estrutura do Projeto
-
-```
-godot-2d-dungeon-generation/
-├── src/                          # Código fonte C++
-│   ├── dungeon_generator_2d.h/cpp
-│   ├── room_generator.h/cpp
-│   ├── corridor_generator.h/cpp
-│   ├── poisson_disk_sampling.h/cpp
-│   ├── primm2d.h/cpp
-│   ├── dungeon_2d.h/cpp
-│   ├── dungeon_collection.h/cpp
-│   ├── vector_marker_2d.h/cpp
-│   ├── register_types.h/cpp
-│   └── gen/                      # Arquivos gerados (não commitar)
-│       └── doc_data.gen.cpp
-├── doc_classes/                  # Documentação XML (commitar)
-│   ├── DungeonGenerator2D.xml
-│   ├── RoomGenerator.xml
-│   └── ...
-├── godot-cpp/                    # Submódulo godot-cpp
-├── geracaoprocedural2d/          # Projeto Godot de exemplo
-│   └── bin/                      # Binários compilados
-│       ├── godot2d-generation.gdextension
-│       └── linux/
-│           └── libGodot2D-DungeonGenerationCpp.linux.editor.x86_64.so
-├── SConstruct                    # Script de build
-└── README.md
-```
-
-## 🔧 Desenvolvimento
-
-### Adicionando Nova Classe
-
-1. Crie os arquivos `.h` e `.cpp` em `src/`
-2. Adicione comentários Doxygen no header:
-```cpp
-/**
- * @class MinhaClasse
- * @brief Descrição breve.
- * 
- * Descrição detalhada da classe.
- */
-```
-
-3. Crie arquivo XML em `doc_classes/MinhaClasse.xml`
-4. Registre a classe em `register_types.cpp`
-5. Recompile: `scons target=editor`
-
-### Atualizando Documentação
-
-1. Edite os arquivos XML em `doc_classes/`
-2. Recompile para embedir as mudanças
-3. Reinicie o Godot Editor
-
-## 🐛 Troubleshooting
-
-### Documentação não aparece no Editor
-
-1. Verifique se compilou com `target=editor` ou `target=template_debug`
-2. Confirme que o arquivo `.gdextension` aponta para o build correto:
-   ```ini
-   linux.x86_64.editor = "./linux/libGodot2D-DungeonGenerationCpp.linux.editor.x86_64.so"
+1. Copie a pasta [`geracaoprocedural2d/addons/godot2d-dungeon-generation/`](geracaoprocedural2d/addons/godot2d-dungeon-generation/) (com os binários compilados em `bin/`) para o `addons/` do seu projeto Godot.
+2. Monte uma cena com a hierarquia:
+   ```text
+   DungeonGenerator2D (DungeonGenerator2D)
+   ├── PoissonDiskSampling (PoissonDiskSampling)
+   └── Primm2D (Primm2D)
    ```
-3. Reinicie completamente o Godot Editor
+3. Configure no Inspetor do `DungeonGenerator2D`:
+   - `dungeon_size` (ex.: `Vector2i(50, 50)`) e `room_size` (ex.: `Vector2i(320, 320)`)
+   - `on_ready = true`
+   - `room_generator` apontando para o nó `PoissonDiskSampling` e `corridor_generator` para o `Primm2D`
+   - `room_collection` e `corridor_collection` usando recursos `DungeonCollectionCpp` com cenas raiz `Dungeon2DCpp` contendo filhos `VectorMarker2DCpp` para cada direção de porta (`(0, -1)`, `(0, 1)`, `(-1, 0)`, `(1, 0)`).
 
-### Erro ao compilar
+## Estrutura do Projeto
 
-```bash
-# Limpar cache de build
-scons --clean
-rm -rf .scons_cache/
+- [`src/`](src/) — Código-fonte C++ da extensão e registro de tipos ([`register_types.cpp`](src/register_types.cpp))
+- [`doc_classes/`](doc_classes/) — Documentação XML das classes expostas ao Editor da Godot
+- [`geracaoprocedural2d/`](geracaoprocedural2d/) — Projeto Godot 4.8 de demonstração:
+  - [`addons/godot2d-dungeon-generation/godot2d-generation.gdextension`](geracaoprocedural2d/addons/godot2d-dungeon-generation/godot2d-generation.gdextension) — Manifesto da extensão
+  - [`Teste/dungeon_generator_2d.tscn`](geracaoprocedural2d/Teste/dungeon_generator_2d.tscn) — Cena de teste da extensão em C++
+  - [`Teste/GeradorDungeon2D/GeradorDungeon2DTest.tscn`](geracaoprocedural2d/Teste/GeradorDungeon2D/GeradorDungeon2DTest.tscn) — Cena equivalente em GDScript
+- [`CMakeLists.txt`](CMakeLists.txt) e [`SConstruct`](SConstruct) — Scripts de compilação
+- [`teste-de-desempenho-resultado.txt`](teste-de-desempenho-resultado.txt) — Comparativo de desempenho
 
-# Verificar submódulos
-git submodule update --init --recursive
+## Licença
 
-# Recompilar
-scons target=editor
-```
-
-### Extension não carrega
-
-1. Verifique o console do Godot para erros
-2. Confirme que o `entry_symbol` está correto
-3. Verifique que os arquivos `.so`/`.dll` existem nos diretórios corretos
-
-## 🤝 Contribuindo
-
-Contribuições são bem-vindas! Por favor:
-
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/MinhaFeature`)
-3. Commit suas mudanças (`git commit -m 'Adiciona MinhaFeature'`)
-4. Push para a branch (`git push origin feature/MinhaFeature`)
-5. Abra um Pull Request
-
-## 📝 Licença
-
-MIT
+Este projeto está licenciado sob a licença MIT — veja [`LICENSE`](LICENSE) e [`ORIGINAL_LICENSE.md`](ORIGINAL_LICENSE.md) para detalhes.

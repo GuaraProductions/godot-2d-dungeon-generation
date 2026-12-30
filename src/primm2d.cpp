@@ -16,7 +16,6 @@
 using namespace godot;
 
 void Primm2D::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("generate_corridor", "points"),&Primm2D::generate_corridor);
 }
 
 void Primm2D::_ready() {
